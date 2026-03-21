@@ -15,19 +15,21 @@ class LandingScreen extends StatefulWidget {
 
 class _LandingScreenState extends State<LandingScreen> with TickerProviderStateMixin {
   late AnimationController _mainController;
-  
-  // First line animations
+
+  // Text animations
   late Animation<double> _revealAnimation1;
   late Animation<double> _flashAnimation1;
-  
-  // Second line animations
+
   late Animation<double> _revealAnimation2;
   late Animation<double> _flashAnimation2;
-  
-  // Third line animations (Isaiah reference)
+
   late Animation<double> _revealAnimation3;
   late Animation<double> _flashAnimation3;
-  
+
+  // ✅ Logo animations
+  late Animation<double> _logoFade;
+  late Animation<double> _logoScale;
+
   bool _showProgressBar = false;
   double _progressValue = 0.0;
   Timer? _progressTimer;
@@ -35,41 +37,61 @@ class _LandingScreenState extends State<LandingScreen> with TickerProviderStateM
   @override
   void initState() {
     super.initState();
+
     _mainController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 10),
+      duration: const Duration(seconds: 12),
     );
 
+    // Line 1
     _revealAnimation1 = CurvedAnimation(
       parent: _mainController,
-      curve: const Interval(0.0, 0.3, curve: Curves.easeInOut),
+      curve: const Interval(0.0, 0.25, curve: Curves.easeInOut),
     );
+
     _flashAnimation1 = Tween<double>(begin: -1.0, end: 2.0).animate(
       CurvedAnimation(
         parent: _mainController,
-        curve: const Interval(0.0, 0.35, curve: Curves.linear),
+        curve: const Interval(0.0, 0.3, curve: Curves.linear),
       ),
     );
 
+    // Line 2
     _revealAnimation2 = CurvedAnimation(
       parent: _mainController,
-      curve: const Interval(0.3, 0.6, curve: Curves.easeInOut),
+      curve: const Interval(0.25, 0.5, curve: Curves.easeInOut),
     );
+
     _flashAnimation2 = Tween<double>(begin: -1.0, end: 2.0).animate(
       CurvedAnimation(
         parent: _mainController,
-        curve: const Interval(0.3, 0.65, curve: Curves.linear),
+        curve: const Interval(0.25, 0.55, curve: Curves.linear),
       ),
     );
 
+    // Line 3
     _revealAnimation3 = CurvedAnimation(
       parent: _mainController,
-      curve: const Interval(0.6, 0.9, curve: Curves.easeInOut),
+      curve: const Interval(0.5, 0.75, curve: Curves.easeInOut),
     );
+
     _flashAnimation3 = Tween<double>(begin: -1.0, end: 2.0).animate(
       CurvedAnimation(
         parent: _mainController,
-        curve: const Interval(0.6, 0.95, curve: Curves.linear),
+        curve: const Interval(0.5, 0.8, curve: Curves.linear),
+      ),
+    );
+
+    // ✅ Logo animation (after text)
+    _logoFade = CurvedAnimation(
+      parent: _mainController,
+      curve: const Interval(0.75, 1.0, curve: Curves.easeIn),
+    );
+
+    _logoScale = Tween<double>(begin: 0.8, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _mainController,
+        curve: const Interval(0.75, 1.0, curve: Curves.easeOutBack),
       ),
     );
 
@@ -104,13 +126,17 @@ class _LandingScreenState extends State<LandingScreen> with TickerProviderStateM
     if (mounted) {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => const MainPlayerScreen(),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+          const MainPlayerScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             const begin = Offset(1.0, 0.0);
             const end = Offset.zero;
             const curve = Curves.easeInOutCubic;
-            var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+
+            var tween =
+            Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
             var offsetAnimation = animation.drive(tween);
+
             return SlideTransition(position: offsetAnimation, child: child);
           },
           transitionDuration: const Duration(milliseconds: 1000),
@@ -131,7 +157,6 @@ class _LandingScreenState extends State<LandingScreen> with TickerProviderStateM
     return Scaffold(
       body: Stack(
         children: [
-          // Using exactly the same background widget with light blue parameter
           const PlayerBackground(),
           SafeArea(
             child: Container(
@@ -141,6 +166,7 @@ class _LandingScreenState extends State<LandingScreen> with TickerProviderStateM
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Spacer(),
+
                   _buildAnimatedText(
                     text: AppStrings.landingLine1,
                     style: GoogleFonts.cinzel(
@@ -153,7 +179,9 @@ class _LandingScreenState extends State<LandingScreen> with TickerProviderStateM
                     flashAnimation: _flashAnimation1,
                     showGlow: true,
                   ),
+
                   const SizedBox(height: 16),
+
                   _buildAnimatedText(
                     text: AppStrings.landingLine2,
                     style: GoogleFonts.poppins(
@@ -167,7 +195,9 @@ class _LandingScreenState extends State<LandingScreen> with TickerProviderStateM
                     flashAnimation: _flashAnimation2,
                     showGlow: false,
                   ),
+
                   const SizedBox(height: 24),
+
                   _buildAnimatedText(
                     text: AppStrings.landingLine3,
                     style: GoogleFonts.cinzel(
@@ -180,7 +210,14 @@ class _LandingScreenState extends State<LandingScreen> with TickerProviderStateM
                     flashAnimation: _flashAnimation3,
                     showGlow: true,
                   ),
+
+                  const SizedBox(height: 30),
+
+                  // ✅ Logo appears here
+                  _buildLogo(),
+
                   const Spacer(),
+
                   if (_showProgressBar) _buildProgressBar(),
                 ],
               ),
@@ -232,7 +269,6 @@ class _LandingScreenState extends State<LandingScreen> with TickerProviderStateM
                       Shadow(
                         blurRadius: 15.0,
                         color: Colors.white.withOpacity(0.3),
-                        offset: const Offset(0, 0),
                       ),
                     Shadow(
                       blurRadius: 10.0,
@@ -241,6 +277,42 @@ class _LandingScreenState extends State<LandingScreen> with TickerProviderStateM
                     ),
                   ],
                 ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // ✅ LOGO WIDGET
+  Widget _buildLogo() {
+    return AnimatedBuilder(
+      animation: Listenable.merge([_logoFade, _logoScale]),
+      builder: (context, child) {
+        return Opacity(
+          opacity: _logoFade.value,
+          child: Transform.translate(
+            offset: Offset(0, (1 - _logoFade.value) * 20),
+            child: Transform.scale(
+              scale: _logoScale.value,
+              child: Column(
+                children: [
+                  Image.asset(
+                    'assets/images/repentance_and_holiness.png',
+                    height: 80,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    "REPENTANCE & HOLINESS",
+                    style: GoogleFonts.cinzel(
+                      color: AppColors.gold,
+                      fontSize: 14,
+                      letterSpacing: 3,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -261,7 +333,8 @@ class _LandingScreenState extends State<LandingScreen> with TickerProviderStateM
               child: LinearProgressIndicator(
                 value: _progressValue,
                 backgroundColor: Colors.white.withOpacity(0.1),
-                valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
+                valueColor:
+                const AlwaysStoppedAnimation<Color>(AppColors.gold),
                 minHeight: 4,
               ),
             ),

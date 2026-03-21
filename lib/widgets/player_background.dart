@@ -1,47 +1,33 @@
 import 'package:flutter/material.dart';
 
 class PlayerBackground extends StatelessWidget {
-  final bool useLightBlue;
-  const PlayerBackground({super.key, this.useLightBlue = false});
+  final bool showWaves;
+  const PlayerBackground({super.key, this.showWaves = true});
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: useLightBlue
-                ? [
-                    const Color(0xFF1E3A8A), // Royal Blue (Lightest for landing)
-                    const Color(0xFF172554), // Darker Blue
-                    const Color(0xFF0F172A), // Deep Midnight
-                  ]
-                : [
-                    const Color(0xFF001F3F), // Midnight Blue
-                    const Color(0xFF1E3A8A), // Royal Blue
-                    const Color(0xFF3B82F6), // Bright Blue
-                  ],
-            ),
-          ),
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      decoration: const BoxDecoration(
+        color: Color(0xFF0D0821),
+        image: DecorationImage(
+          image: AssetImage('assets/images/radio_background.jpg'),
+          fit: BoxFit.cover,
+          opacity: 0.4, // Adjust opacity to ensure text remains readable
         ),
-        Positioned.fill(
-          child: Opacity(
-            opacity: 0.05,
-            child: CustomPaint(
-              painter: HolyWavePainter(),
-            ),
-          ),
+      ),
+      child: showWaves
+          ? Opacity(
+        opacity: 0.05,
+        child: CustomPaint(
+          painter: HolyWavePainter(),
         ),
-      ],
+      )
+          : null,
     );
   }
 }
-
 
 class HolyWavePainter extends CustomPainter {
   @override

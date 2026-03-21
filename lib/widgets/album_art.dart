@@ -9,8 +9,8 @@ class AlbumArt extends StatelessWidget {
     const String logoPath = "assets/images/repentance_and_holiness.png";
 
     return Container(
-      width: MediaQuery.of(context).size.width * 0.75,
-      height: MediaQuery.of(context).size.width * 0.75,
+      width: MediaQuery.of(context).size.width * 0.55,
+      height: MediaQuery.of(context).size.width * 0.55,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(30),
@@ -19,7 +19,7 @@ class AlbumArt extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.5),
-            blurRadius: 40,
+            blurRadius: 30,
             offset: const Offset(0, 20),
           ),
         ],

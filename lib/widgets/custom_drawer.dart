@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:repent_and_prepare/screens/AdminPushPage.dart';
+import 'package:repent_and_prepare/screens/TranscriptionPage.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../screens/youtube_screen.dart';
 import '../screens/recordings_screen.dart';
+import '../screens/album_photos_screen.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({super.key});
@@ -27,6 +29,13 @@ class CustomDrawer extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => const RecordingsScreen()),
+                  );
+                }),
+                _buildDrawerItem(Icons.photo_library, 'Album Photos', false, context, () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const AlbumPhotosScreen(title: "Ministry Gallery")),
                   );
                 }),
                 _buildDrawerItem(Icons.language, 'Website', false, context, () async {
@@ -68,13 +77,6 @@ class CustomDrawer extends StatelessWidget {
                 }),
                 _buildDrawerItem(Icons.email, 'Email', false, context, () {
                   Navigator.pop(context);
-                }),
-                _buildDrawerItem(Icons.email, 'Admin Notifications', false, context, () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const AdminPushPage()),
-                  );
                 }),
               ],
             ),

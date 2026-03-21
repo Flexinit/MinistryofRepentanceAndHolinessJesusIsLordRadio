@@ -7,10 +7,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:audio_service/audio_service.dart';
+import 'package:shimmer/shimmer.dart';
 import '../widgets/player_background.dart';
 import '../widgets/custom_drawer.dart';
 import '../widgets/player_controls.dart';
-import '../widgets/album_art.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
 import '../main.dart';
@@ -26,12 +26,13 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
   bool _isRecording = false;
   double _volume = 1.0;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  
+
   StreamSubscription? _recordingSubscription;
   StreamSubscription? _errorSubscription;
   IOSink? _recordSink;
   File? _recordedFile;
   final TextEditingController _fileNameController = TextEditingController();
+
 
   @override
   void initState() {
@@ -84,7 +85,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
 
   Future<void> _showFileNameDialog() async {
     _fileNameController.text = "Recording_${DateTime.now().millisecondsSinceEpoch}";
-    
+
     return showDialog(
       context: context,
       builder: (context) {
@@ -226,6 +227,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
     }
   }
 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -239,9 +241,34 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
             child: Column(
               children: [
                 _buildAppBar(),
-                const Spacer(flex: 1),
-                const AlbumArt(),
-                const SizedBox(height: 20),
+                const Spacer(flex: 2),
+
+                // Microphone Image
+                Center(
+                  child: Container(
+                    width: 160,
+                    height: 160,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      //color: const Color(0xFF0D0821), // Replaced white with dark background
+                      border: Border.all(color: AppColors.recordingRed.withOpacity(0.5), width: 3),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.6),
+                          blurRadius: 30,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: const ClipOval(
+                      child: Image(
+                        image: AssetImage('assets/images/microphone_on_air.png'),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 30),
                 
                 StreamBuilder<PlaybackState>(
                   stream: audioHandler.playbackState,
@@ -251,18 +278,18 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
                       return Center(
                         child: LoadingAnimationWidget.staggeredDotsWave(
                           color: AppColors.gold,
-                          size: 40,
+                          size: 60,
                         ),
                       );
                     }
-                    return const SizedBox(height: 40);
+                    return const SizedBox(height: 60);
                   }
                 ),
-                
-                const Spacer(),
+
+                const Spacer(flex: 2),
                 _buildTrackInfo(),
-                const Spacer(flex: 1),
-                
+                const Spacer(flex: 3),
+
                 StreamBuilder<PlaybackState>(
                   stream: audioHandler.playbackState,
                   builder: (context, snapshot) {
@@ -356,12 +383,17 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
                   ),
                 );
               }
-              return const Text(
-                AppStrings.liveStream,
-                style: TextStyle(
-                  color: AppColors.liveGreen,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
+              return Shimmer.fromColors(
+                baseColor: AppColors.recordingRed,      // The normal color
+                highlightColor: Colors.white,        // The shimmer color
+                period: const Duration(seconds: 5),  // Duration for full shimmer cycle
+                child: const Text(
+                  AppStrings.liveStream,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    // color is ignored because shimmer overrides it
+                  ),
                 ),
               );
             },
