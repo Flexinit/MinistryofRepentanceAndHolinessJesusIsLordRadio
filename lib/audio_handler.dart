@@ -15,6 +15,7 @@ Future<MyAudioHandler> initAudioService() async {
       androidNotificationChannelName: 'Jesus is Lord Radio',
       androidNotificationOngoing: true,
       androidStopForegroundOnPause: true,
+    //  androidNotificationIcon: "repentance_and_holiness",
     ),
   );
 }

@@ -12,7 +12,7 @@ class PlayerBackground extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Color(0xFF0D0821),
         image: DecorationImage(
-          image: AssetImage('assets/images/radio_background.jpg'),
+          image: AssetImage('assets/images/background.png'),
           fit: BoxFit.cover,
           opacity: 0.4, // Adjust opacity to ensure text remains readable
         ),

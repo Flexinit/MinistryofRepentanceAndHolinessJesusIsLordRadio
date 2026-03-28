@@ -30,6 +30,8 @@ dependencies:
   flutter_local_notifications: ^17.1.2
   url_launcher: ^6.2.5
   shimmer: ^3.0.0
+  html: ^0.15.4
+  cached_network_image: ^3.2.3  # << Add this line
   #vosk_flutter_2: ^1.0.5
   #ffmpeg_kit_flutter_new: ^4.1.0
 dev_dependencies:
@@ -42,3 +44,8 @@ flutter:
   assets:
     - assets/images/
     - assets/models/vosk/vosk-model-small-en-us-0.15/
+  fonts:
+    - family: Arial
+      fonts:
+        - asset: assets/fonts/arialbd.ttf
+          weight: 700

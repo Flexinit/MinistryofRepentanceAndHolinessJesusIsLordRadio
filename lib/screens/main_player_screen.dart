@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
@@ -33,11 +32,10 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
   File? _recordedFile;
   final TextEditingController _fileNameController = TextEditingController();
 
-
   @override
   void initState() {
     super.initState();
-    // Listen for global audio errors to show them to the user
+    // Listen for global audio errors
     _errorSubscription = audioHandler.errorStream.listen((errorMessage) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -84,7 +82,8 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
   }
 
   Future<void> _showFileNameDialog() async {
-    _fileNameController.text = "Recording_${DateTime.now().millisecondsSinceEpoch}";
+    _fileNameController.text =
+    "Recording_${DateTime.now().millisecondsSinceEpoch}";
 
     return showDialog(
       context: context,
@@ -93,14 +92,25 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
           backgroundColor: AppColors.midnightBlue,
           title: const Text(
             "Name your recording",
-            style: TextStyle(color: AppColors.gold),
+            style: TextStyle(
+              color: AppColors.gold,
+              fontFamily: 'Arial',
+              fontWeight: FontWeight.bold,
+            ),
           ),
           content: TextField(
             controller: _fileNameController,
-            style: const TextStyle(color: Colors.white),
+            style: const TextStyle(
+              color: Colors.white,
+              fontFamily: 'Arial',
+              fontWeight: FontWeight.bold,
+            ),
             decoration: InputDecoration(
               hintText: "Enter filename",
-              hintStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
+              hintStyle: TextStyle(
+                  color: Colors.white.withOpacity(0.5),
+                  fontFamily: 'Arial',
+                  fontWeight: FontWeight.bold),
               enabledBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: AppColors.gold),
               ),
@@ -109,7 +119,14 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel", style: TextStyle(color: Colors.white70)),
+              child: const Text(
+                "Cancel",
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontFamily: 'Arial',
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold),
@@ -120,7 +137,14 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
                   _startRecording(name);
                 }
               },
-              child: const Text("Start", style: TextStyle(color: AppColors.black)),
+              child: const Text(
+                "Start",
+                style: TextStyle(
+                  color: AppColors.black,
+                  fontFamily: 'Arial',
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         );
@@ -128,12 +152,11 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
     );
   }
 
-  Future<void> _startRecording(String fileName ) async {
+  Future<void> _startRecording(String fileName) async {
     try {
-      // Get a directory that the user can access (Downloads on Android)
       Directory? directory;
       if (Platform.isAndroid) {
-        directory = Directory('/storage/emulated/0/Download'); // User-visible Downloads folder
+        directory = Directory('/storage/emulated/0/Download');
         if (!directory.existsSync()) {
           directory.createSync(recursive: true);
         }
@@ -141,7 +164,8 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
         directory = await getApplicationDocumentsDirectory();
       }
 
-      final sanitizedName = fileName.endsWith(".mp3") ? fileName : "$fileName.mp3";
+      final sanitizedName =
+      fileName.endsWith(".mp3") ? fileName : "$fileName.mp3";
       final filePath = '${directory.path}/$sanitizedName';
 
       _recordedFile = File(filePath);
@@ -227,7 +251,6 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -242,16 +265,15 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
               children: [
                 _buildAppBar(),
                 const Spacer(flex: 2),
-
-                // Microphone Image
                 Center(
                   child: Container(
                     width: 160,
                     height: 160,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      //color: const Color(0xFF0D0821), // Replaced white with dark background
-                      border: Border.all(color: AppColors.recordingRed.withOpacity(0.5), width: 3),
+                      border: Border.all(
+                          color: AppColors.recordingRed.withOpacity(0.5),
+                          width: 3),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.6),
@@ -262,14 +284,14 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
                     ),
                     child: const ClipOval(
                       child: Image(
-                        image: AssetImage('assets/images/microphone_on_air.png'),
+                        image:
+                        AssetImage('assets/images/microphone_on_air.png'),
                         fit: BoxFit.cover,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 30),
-                
                 StreamBuilder<PlaybackState>(
                   stream: audioHandler.playbackState,
                   builder: (context, snapshot) {
@@ -283,13 +305,11 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
                       );
                     }
                     return const SizedBox(height: 60);
-                  }
+                  },
                 ),
-
                 const Spacer(flex: 2),
                 _buildTrackInfo(),
                 const Spacer(flex: 3),
-
                 StreamBuilder<PlaybackState>(
                   stream: audioHandler.playbackState,
                   builder: (context, snapshot) {
@@ -303,7 +323,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
                       onVolumeChanged: _onVolumeChanged,
                       onRecordToggle: _toggleRecording,
                     );
-                  }
+                  },
                 ),
                 const SizedBox(height: 40),
               ],
@@ -320,16 +340,17 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.menu_open, color: AppColors.white, size: 28),
+            icon: const Icon(Icons.menu_rounded, color: AppColors.white, size: 28),
             onPressed: () => _scaffoldKey.currentState?.openDrawer(),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: const Text(
               AppStrings.appName,
-              style: GoogleFonts.cinzel(
-                fontSize: 18,
+              style: TextStyle(
+                fontFamily: 'Arial',
                 fontWeight: FontWeight.bold,
+                fontSize: 18,
                 color: AppColors.gold,
               ),
               overflow: TextOverflow.ellipsis,
@@ -346,18 +367,20 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
         const Text(
           AppStrings.ministryName,
           style: TextStyle(
+            fontFamily: 'Arial',
+            fontWeight: FontWeight.bold,
             color: AppColors.gold,
             fontSize: 12,
             letterSpacing: 2,
-            fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 12),
-        Text(
+        const Text(
           AppStrings.radioStation,
-          style: GoogleFonts.poppins(
+          style: TextStyle(
+            fontFamily: 'Arial',
+            fontWeight: FontWeight.bold,
             fontSize: 28,
-            fontWeight: FontWeight.w600,
             color: AppColors.white,
           ),
         ),
@@ -371,28 +394,30 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
           child: StreamBuilder<PlaybackState>(
             stream: audioHandler.playbackState,
             builder: (context, snapshot) {
-              final processingState = snapshot.data?.processingState ?? AudioProcessingState.idle;
+              final processingState =
+                  snapshot.data?.processingState ?? AudioProcessingState.idle;
               if (processingState == AudioProcessingState.loading ||
                   processingState == AudioProcessingState.buffering) {
                 return const Text(
                   AppStrings.buffering,
                   style: TextStyle(
+                    fontFamily: 'Arial',
+                    fontWeight: FontWeight.bold,
                     color: AppColors.bufferingOrange,
                     fontSize: 10,
-                    fontWeight: FontWeight.bold,
                   ),
                 );
               }
               return Shimmer.fromColors(
-                baseColor: AppColors.recordingRed,      // The normal color
-                highlightColor: Colors.white,        // The shimmer color
-                period: const Duration(seconds: 5),  // Duration for full shimmer cycle
+                baseColor: AppColors.recordingRed,
+                highlightColor: Colors.white,
+                period: const Duration(seconds: 5),
                 child: const Text(
                   AppStrings.liveStream,
                   style: TextStyle(
-                    fontSize: 10,
+                    fontFamily: 'Arial',
                     fontWeight: FontWeight.bold,
-                    // color is ignored because shimmer overrides it
+                    fontSize: 10,
                   ),
                 ),
               );

@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 
-class PlayerControls extends StatelessWidget {
+class PlayerControls extends StatefulWidget {
   final bool isPlaying;
   final bool isRecording;
   final double volume;
@@ -23,88 +23,134 @@ class PlayerControls extends StatelessWidget {
   });
 
   @override
+  State<PlayerControls> createState() => _PlayerControlsState();
+}
+
+class _PlayerControlsState extends State<PlayerControls>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+      lowerBound: 0.95,
+      upperBound: 1.1,
+    );
+
+    if (widget.isRecording) {
+      _pulseController.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant PlayerControls oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.isRecording) {
+      _pulseController.repeat(reverse: true);
+    } else {
+      _pulseController.stop();
+      _pulseController.value = 1.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(35),
-        border: Border.all(color: Colors.white.withOpacity(0.15)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.4),
-            blurRadius: 25,
-            offset: const Offset(0, 15),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(35),
+        borderRadius: BorderRadius.circular(30),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 10),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // 🔊 Volume
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Row(
-                    children: [
-                      Icon(
-                        volume == 0 ? Icons.volume_off : Icons.volume_down,
-                        color: AppColors.gold.withOpacity(0.8),
-                        size: 20,
-                      ),
-                      Expanded(
-                        child: SliderTheme(
-                          data: SliderTheme.of(context).copyWith(
-                            activeTrackColor: AppColors.white,
-                            inactiveTrackColor: Colors.white.withOpacity(0.2),
-                            thumbColor: AppColors.white.withOpacity(1),
-                            overlayColor: AppColors.white.withOpacity(0.2),
-                            trackHeight: 1,
-                          ),
-                          child: Slider(
-                            value: volume,
-                            divisions: 100,
-                            onChanged: onVolumeChanged,
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.white.withOpacity(0.12),
+                  Colors.white.withOpacity(0.05),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  vertical: 20.0, horizontal: 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  /// 🔊 VOLUME
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Icon(
+                          widget.volume == 0
+                              ? Icons.volume_off
+                              : Icons.volume_down,
+                          color: AppColors.gold.withOpacity(0.9),
+                          size: 20,
+                        ),
+                        Expanded(
+                          child: SliderTheme(
+                            data: SliderTheme.of(context).copyWith(
+                              trackHeight: 2,
+                              activeTrackColor: AppColors.gold,
+                              inactiveTrackColor:
+                              Colors.white.withOpacity(0.2),
+                              thumbColor: AppColors.white,
+                              overlayColor:
+                              AppColors.white.withOpacity(0.2),
+                              thumbShape: const RoundSliderThumbShape(
+                                  enabledThumbRadius: 6),
+                            ),
+                            child: Slider(
+                              value: widget.volume,
+                              onChanged: widget.onVolumeChanged,
+                            ),
                           ),
                         ),
+                        Icon(
+                          Icons.volume_up,
+                          color: AppColors.gold.withOpacity(0.9),
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  /// 🎮 CONTROLS
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _buildSmallButton(
+                        Icons.share_outlined,
+                        widget.onShare,
                       ),
-                      Icon(
-                        Icons.volume_up,
-                        color: AppColors.gold.withOpacity(0.8),
-                        size: 20,
-                      ),
+
+                      _buildPlayButton(),
+
+                      _buildRecordButton(),
                     ],
                   ),
-                ),
-
-                const SizedBox(height: 15),
-
-                // 🎮 Controls
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _buildSmallButton(
-                      Icons.share_outlined,
-                      "Share",
-                      onShare,
-                    ),
-                    _buildPlayButton(),
-                    _buildSmallButton(
-                      isRecording
-                          ? Icons.stop_circle_rounded
-                          : Icons.fiber_manual_record_rounded,
-                      "Record",
-                      onRecordToggle,
-                      iconColor: isRecording ? AppColors.recordingRed : Colors.white,
-                    ),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -112,59 +158,72 @@ class PlayerControls extends StatelessWidget {
     );
   }
 
-  Widget _buildSmallButton(
-      IconData icon,
-      String tooltip,
-      VoidCallback onTap, {
-        Color? iconColor,
-      }) {
+  /// 🔘 SMALL BUTTON
+  Widget _buildSmallButton(IconData icon, VoidCallback onTap) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(12),
+        borderRadius: BorderRadius.circular(25),
+        child: Ink(
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
             shape: BoxShape.circle,
+            gradient: LinearGradient(
+              colors: [
+                Colors.white.withOpacity(0.1),
+                Colors.white.withOpacity(0.02),
+              ],
+            ),
             border: Border.all(color: Colors.white.withOpacity(0.1)),
           ),
-          child: Icon(icon, color: iconColor ?? Colors.white, size: 24),
+          child: Icon(icon, color: Colors.white, size: 24),
         ),
       ),
     );
   }
 
+  /// ▶️ PLAY BUTTON (Animated)
   Widget _buildPlayButton() {
     return GestureDetector(
-      onTap: onPlayPause,
-      child: Container(
-        width: 75,
-        height: 75,
+      onTap: widget.onPlayPause,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 65,
+        height: 65,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
             colors: [Color(0xFFE53935), Color(0xFFB71C1C)],
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFB71C1C).withOpacity(0.5),
-              blurRadius: 20,
-              spreadRadius: 2,
-              offset: const Offset(0, 8),
+              color: Colors.red.withOpacity(0.5),
+              blurRadius: 25,
+              offset: const Offset(0, 10),
             ),
           ],
         ),
         child: Icon(
-          isPlaying
+          widget.isPlaying
               ? Icons.pause_rounded
               : Icons.play_arrow_rounded,
-          size: 45,
+          size: 48,
           color: Colors.white,
         ),
+      ),
+    );
+  }
+
+  /// 🔴 RECORD BUTTON (Pulsing)
+  Widget _buildRecordButton() {
+    return ScaleTransition(
+      scale: _pulseController,
+      child: _buildSmallButton(
+        widget.isRecording
+            ? Icons.stop_circle_rounded
+            : Icons.fiber_manual_record_rounded,
+        widget.onRecordToggle,
       ),
     );
   }

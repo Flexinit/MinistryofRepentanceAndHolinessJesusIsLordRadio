@@ -9,8 +9,9 @@ class AppStrings {
   static const String heIsComing = 'HEBREWS 12:14';
   
   // Landing Screen
+  static const String beHoly = 'Be Holy';
   static const String landingLine1 = 'Prepare the way';
-  static const String landingLine2 = 'the messiah is coming';
+  static const String landingLine2 = 'The MESSIAH is coming';
   static const String landingLine3 = 'Isaiah 40:3';
   
   // Player Screen
