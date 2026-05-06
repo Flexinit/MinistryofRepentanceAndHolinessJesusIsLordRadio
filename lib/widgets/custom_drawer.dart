@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:repent_and_prepare/screens/TranscriptionPage.dart';
 import 'package:repent_and_prepare/screens/contact_us_screen.dart';
 import '../screens/youtube_screen.dart';
@@ -142,8 +143,42 @@ class CustomDrawer extends StatelessWidget {
                     );
                   },
                 ),
+                const Divider(),
+                _buildDrawerItem(
+                  icon: Icons.power_settings_new,
+                  title: 'Exit',
+                  isSelected: false,
+                  context: context,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showExitConfirmation(context);
+                  },
+                ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showExitConfirmation(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Exit App'),
+        content: const Text('Are you sure you want to exit?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('No'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              SystemNavigator.pop();
+            },
+            child: const Text('Yes'),
           ),
         ],
       ),

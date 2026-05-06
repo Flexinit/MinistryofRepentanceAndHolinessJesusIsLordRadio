@@ -2,7 +2,7 @@ name: repent_and_prepare
 description: "A radio app for the Ministry of Repentance and Holiness."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.0+4
 
 environment:
   sdk: ^3.11.1

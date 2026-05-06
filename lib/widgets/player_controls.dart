@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
 
 class PlayerControls extends StatefulWidget {
@@ -62,6 +63,37 @@ class _PlayerControlsState extends State<PlayerControls>
   void dispose() {
     _pulseController.dispose();
     super.dispose();
+  }
+
+  void _showExitConfirmation(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF0D0821),
+        title: const Text(
+          'Exit App',
+          style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.bold),
+        ),
+        content: const Text(
+          'Are you sure you want to exit the app?',
+          style: TextStyle(color: Colors.white),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.recordingRed),
+            onPressed: () {
+              Navigator.pop(context);
+              SystemNavigator.pop();
+            },
+            child: const Text('Exit', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -147,6 +179,12 @@ class _PlayerControlsState extends State<PlayerControls>
                       _buildPlayButton(),
 
                       _buildRecordButton(),
+
+                      _buildSmallButton(
+                        Icons.power_settings_new_rounded,
+                        () => _showExitConfirmation(context),
+                        color: Colors.redAccent.withOpacity(0.8),
+                      ),
                     ],
                   ),
                 ],
@@ -159,14 +197,14 @@ class _PlayerControlsState extends State<PlayerControls>
   }
 
   /// 🔘 SMALL BUTTON
-  Widget _buildSmallButton(IconData icon, VoidCallback onTap) {
+  Widget _buildSmallButton(IconData icon, VoidCallback onTap, {Color? color}) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(25),
         child: Ink(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
@@ -177,7 +215,7 @@ class _PlayerControlsState extends State<PlayerControls>
             ),
             border: Border.all(color: Colors.white.withOpacity(0.1)),
           ),
-          child: Icon(icon, color: Colors.white, size: 24),
+          child: Icon(icon, color: color ?? Colors.white, size: 22),
         ),
       ),
     );

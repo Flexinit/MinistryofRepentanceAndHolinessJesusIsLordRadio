@@ -16,7 +16,7 @@ class AppStrings {
   
   // Player Screen
   static const String radioUrl = "https://s3.radio.co/s97f38db97/listen";
-  static const String shareMessage = 'Listen to Jesus Is Lord Radio: https://www.repentandpreparetheway.org/';
+  static const String shareMessage = 'Download Repent and Prepare the Way App on Google Play https://play.google.com/store/apps/details?id=com.jesusislordradio.org';
   static const String recordingStart = "Recording raw stream...";
   static const String recordingSaved = "Stream recording saved: ";
   

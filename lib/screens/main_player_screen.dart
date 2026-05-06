@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
@@ -30,7 +31,10 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
   StreamSubscription? _errorSubscription;
   IOSink? _recordSink;
   File? _recordedFile;
+  http.Client? _recordClient;
   final TextEditingController _fileNameController = TextEditingController();
+
+  DateTime? _lastPressedAt;
 
   @override
   void initState() {
@@ -56,15 +60,25 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
 
   @override
   void dispose() {
-    _stopRecording();
+    _cleanupRecording();
     _fileNameController.dispose();
     _errorSubscription?.cancel();
     super.dispose();
   }
 
+  Future<void> _cleanupRecording() async {
+    await _recordingSubscription?.cancel();
+    _recordClient?.close();
+    try {
+      await _recordSink?.close();
+    } catch (e) {
+      debugPrint("Error closing sink in dispose: $e");
+    }
+  }
+
   void _togglePlayback() {
     if (audioHandler.playbackState.value.playing) {
-      audioHandler.pause();
+      audioHandler.stop();
     } else {
       audioHandler.play();
     }
@@ -83,7 +97,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
 
   Future<void> _showFileNameDialog() async {
     _fileNameController.text =
-    "Recording_${DateTime.now().millisecondsSinceEpoch}";
+        "Recording_${DateTime.now().millisecondsSinceEpoch}";
 
     return showDialog(
       context: context,
@@ -165,37 +179,29 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
       }
 
       final sanitizedName =
-      fileName.endsWith(".mp3") ? fileName : "$fileName.mp3";
+          fileName.endsWith(".mp3") ? fileName : "$fileName.mp3";
       final filePath = '${directory.path}/$sanitizedName';
 
       _recordedFile = File(filePath);
       _recordSink = _recordedFile!.openWrite();
 
-      final client = http.Client();
+      _recordClient = http.Client();
       final request = http.Request('GET', Uri.parse(AppStrings.radioUrl))
         ..headers.addAll({
           'User-Agent': 'Mozilla/5.0',
           'Accept': '*/*',
         });
 
-      final response = await client.send(request);
+      final response = await _recordClient!.send(request);
 
       if (response.statusCode != 200) {
         throw Exception("HTTP ${response.statusCode}");
       }
 
       _recordingSubscription = response.stream.listen(
-            (data) => _recordSink?.add(data),
+        (data) => _recordSink?.add(data),
         onError: (e) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text("Something went wrong: $sanitizedName"),
-                backgroundColor: AppColors.recordingRed,
-              ),
-            );
-          }
-          debugPrint("Recording error: $e");
+          debugPrint("Recording stream error: $e");
           _stopRecording();
         },
         cancelOnError: true,
@@ -213,33 +219,50 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
       }
     } catch (e) {
       debugPrint("Failed to start recording: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Failed to start recording")),
+        );
+      }
     }
   }
 
   Future<void> _stopRecording() async {
-    await _recordingSubscription?.cancel();
-    await _recordSink?.flush();
-    await _recordSink?.close();
+    try {
+      await _recordingSubscription?.cancel();
+      _recordingSubscription = null;
 
-    _recordingSubscription = null;
-    _recordSink = null;
+      _recordClient?.close();
+      _recordClient = null;
 
-    setState(() => _isRecording = false);
+      if (_recordSink != null) {
+        await _recordSink!.flush();
+        await _recordSink!.close();
+        _recordSink = null;
+      }
 
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "${AppStrings.recordingSaved}${_recordedFile?.path.split('/').last}",
+      if (mounted) {
+        setState(() => _isRecording = false);
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "${AppStrings.recordingSaved}${_recordedFile?.path.split('/').last}",
+            ),
+            backgroundColor: Colors.green,
+            action: SnackBarAction(
+              label: "OK",
+              textColor: AppColors.white,
+              onPressed: () {},
+            ),
           ),
-          backgroundColor: Colors.green,
-          action: SnackBarAction(
-            label: "OK",
-            textColor: AppColors.white,
-            onPressed: () {},
-          ),
-        ),
-      );
+        );
+      }
+    } catch (e) {
+      debugPrint("Error stopping recording: $e");
+      if (mounted) {
+        setState(() => _isRecording = false);
+      }
     }
   }
 
@@ -253,83 +276,106 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0D0821),
-      key: _scaffoldKey,
-      drawer: const CustomDrawer(),
-      body: Stack(
-        children: [
-          const PlayerBackground(),
-          SafeArea(
-            child: Column(
-              children: [
-                _buildAppBar(),
-                const Spacer(flex: 2),
-                Center(
-                  child: Container(
-                    width: 160,
-                    height: 160,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: AppColors.recordingRed.withOpacity(0.5),
-                          width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.6),
-                          blurRadius: 30,
-                          spreadRadius: 2,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, dynamic result) async {
+        if (didPop) return;
+
+        final now = DateTime.now();
+        const doubleTapDuration = Duration(seconds: 2);
+
+        if (_lastPressedAt == null ||
+            now.difference(_lastPressedAt!) > doubleTapDuration) {
+          _lastPressedAt = now;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Press back again to exit'),
+              duration: doubleTapDuration,
+            ),
+          );
+        } else {
+          // Double tap detected
+          SystemNavigator.pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFF0D0821),
+        key: _scaffoldKey,
+        drawer: const CustomDrawer(),
+        body: Stack(
+          children: [
+            const PlayerBackground(),
+            SafeArea(
+              child: Column(
+                children: [
+                  _buildAppBar(),
+                  const Spacer(flex: 2),
+                  Center(
+                    child: Container(
+                      width: 160,
+                      height: 160,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: AppColors.recordingRed.withOpacity(0.5),
+                            width: 3),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.6),
+                            blurRadius: 30,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                      child: const ClipOval(
+                        child: Image(
+                          image:
+                              AssetImage('assets/images/microphone_on_air.png'),
+                          fit: BoxFit.cover,
                         ),
-                      ],
-                    ),
-                    child: const ClipOval(
-                      child: Image(
-                        image:
-                        AssetImage('assets/images/microphone_on_air.png'),
-                        fit: BoxFit.cover,
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 30),
-                StreamBuilder<PlaybackState>(
-                  stream: audioHandler.playbackState,
-                  builder: (context, snapshot) {
-                    final playing = snapshot.data?.playing ?? false;
-                    if (playing) {
-                      return Center(
-                        child: LoadingAnimationWidget.staggeredDotsWave(
-                          color: AppColors.gold,
-                          size: 60,
-                        ),
+                  const SizedBox(height: 30),
+                  StreamBuilder<PlaybackState>(
+                    stream: audioHandler.playbackState,
+                    builder: (context, snapshot) {
+                      final playing = snapshot.data?.playing ?? false;
+                      if (playing) {
+                        return Center(
+                          child: LoadingAnimationWidget.staggeredDotsWave(
+                            color: AppColors.gold,
+                            size: 60,
+                          ),
+                        );
+                      }
+                      return const SizedBox(height: 60);
+                    },
+                  ),
+                  const Spacer(flex: 2),
+                  _buildTrackInfo(),
+                  const Spacer(flex: 3),
+                  StreamBuilder<PlaybackState>(
+                    stream: audioHandler.playbackState,
+                    builder: (context, snapshot) {
+                      final playing = snapshot.data?.playing ?? false;
+                      return PlayerControls(
+                        isPlaying: playing,
+                        isRecording: _isRecording,
+                        volume: _volume,
+                        onPlayPause: _togglePlayback,
+                        onShare: _handleShare,
+                        onVolumeChanged: _onVolumeChanged,
+                        onRecordToggle: _toggleRecording,
                       );
-                    }
-                    return const SizedBox(height: 60);
-                  },
-                ),
-                const Spacer(flex: 2),
-                _buildTrackInfo(),
-                const Spacer(flex: 3),
-                StreamBuilder<PlaybackState>(
-                  stream: audioHandler.playbackState,
-                  builder: (context, snapshot) {
-                    final playing = snapshot.data?.playing ?? false;
-                    return PlayerControls(
-                      isPlaying: playing,
-                      isRecording: _isRecording,
-                      volume: _volume,
-                      onPlayPause: _togglePlayback,
-                      onShare: _handleShare,
-                      onVolumeChanged: _onVolumeChanged,
-                      onRecordToggle: _toggleRecording,
-                    );
-                  },
-                ),
-                const SizedBox(height: 40),
-              ],
+                    },
+                  ),
+                  const SizedBox(height: 40),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -340,7 +386,8 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.menu_rounded, color: AppColors.white, size: 28),
+            icon:
+                const Icon(Icons.menu_rounded, color: AppColors.white, size: 28),
             onPressed: () => _scaffoldKey.currentState?.openDrawer(),
           ),
           const SizedBox(width: 8),
