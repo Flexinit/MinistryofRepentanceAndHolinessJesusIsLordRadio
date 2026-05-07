@@ -1,0 +1,80 @@
+{
+  "appName": "Tubu na Utengeneze Njia",
+  "ministryName": "HUDUMA YA TOBA NA UTAKATIFU",
+  "radioStation": "Redio ya Yesu ni Bwana",
+  "liveStream": "MATANGAZO YA MOJA KWA MOJA",
+  "buffering": "INAPAKIA...",
+  "loading": "INAPAKIA",
+  "heIsComing": "WAEBRANIA 12:14",
+  "beHoly": "Kuwa Mtakatifu",
+  "landingLine1": "Tengeneza njia",
+  "landingLine2": "MASIHI anakuja",
+  "landingLine3": "Isaya 40:3",
+  "shareMessage": "Pakua App ya Tubu na Utengeneze Njia kwenye Google Play https://play.google.com/store/apps/details?id=com.jesusislordradio.org",
+  "recordingStart": "Inarekodi mtiririko...",
+  "recordingSaved": "Rekodi imehifadhiwa: {fileName}",
+  "@recordingSaved": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "streamError": "Samahani, hatuwezi kucheza mtiririko huu. Tutajaribu tena.",
+  "menuHome": "Nyumbani",
+  "menuRecordings": "Rekodi Zangu",
+  "menuYoutube": "YouTube",
+  "menuSettings": "Mipangilio",
+  "nowPlaying": "Inacheza Sasa",
+  "myRecordings": "Rekodi Zangu",
+  "albumPhotos": "Picha za Albamu",
+  "website": "Tovuti",
+  "facebook": "Facebook",
+  "xTwitter": "x (zamani twitter)",
+  "contactUs": "Wasiliana nasi",
+  "exit": "Toka",
+  "exitConfirm": "Je, una uhakika unataka kutoka?",
+  "yes": "Ndiyo",
+  "no": "Hapana",
+  "pressBackAgainToExit": "Bonyeza nyuma tena ili kutoka",
+  "nameYourRecording": "Pa jina rekodi yako",
+  "enterFileName": "Ingiza jina la faili",
+  "cancel": "Ghairi",
+  "start": "Anza",
+  "recordingStarted": "Urekodi umeanza: {fileName}",
+  "@recordingStarted": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "somethingWentWrong": "Hitilafu imetokea: {fileName}",
+  "@somethingWentWrong": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "JARIBU TENA",
+  "ok": "SAWA",
+  "getInTouch": "Wasiliana Nasi",
+  "prayerAndCounselling": "Kwa Maombi na Ushauri",
+  "emailUs": "Tuandikie Barua Pepe",
+  "callUs": "Tupigie Simu",
+  "whatsApp": "WhatsApp",
+  "chatWithUsInstantly": "Chati nasi papo hapo",
+  "available247": "Tunapatikana 24/7",
+  "contactUsTitle": "Wasiliana Nasi",
+  "noRecordingsFound": "Hakuna rekodi zilizopatikana.",
+  "deleteRecording": "Futa Rekodi",
+  "deleteConfirm": "Je, una uhakika unataka kufuta rekodi hii?",
+  "delete": "Futa",
+  "language": "Lugha",
+  "selectLanguage": "Chagua Lugha",
+  "english": "Kiingereza",
+  "swahili": "Kiswahili",
+  "spanish": "Kihispania",
+  "hebrew": "Kiebrania"
+}

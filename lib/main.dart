@@ -5,12 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+//import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
 
+import 'l10n/app_localizations.dart';
 import 'screens/landing_screen.dart';
 import 'constants/app_colors.dart';
 import 'constants/app_strings.dart';
 import 'audio_handler.dart';
 import 'services/firebase_service.dart';
+import 'services/locale_provider.dart';
 
 late MyAudioHandler audioHandler;
 
@@ -34,7 +39,12 @@ Future<void> main() async {
 
   audioHandler = await initAudioService();
 
-  runApp(const RepentAndPrepareApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => LocaleProvider(),
+      child: const RepentAndPrepareApp(),
+    ),
+  );
 }
 
 class RepentAndPrepareApp extends StatefulWidget {
@@ -107,14 +117,17 @@ class _RepentAndPrepareAppState extends State<RepentAndPrepareApp> {
 
   @override
   void dispose() {
-    _subscription.cancel();
+    // _subscription.cancel(); // Uncomment if _startNetworkListener is called
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final localeProvider = Provider.of<LocaleProvider>(context);
+
     return MaterialApp(
-      title: AppStrings.appName,
+      locale: localeProvider.locale,
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appName,
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: scaffoldMessengerKey,
       theme: ThemeData(
@@ -137,6 +150,18 @@ class _RepentAndPrepareAppState extends State<RepentAndPrepareApp> {
           brightness: Brightness.dark,
         ),
       ),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en'), // English
+        Locale('sw'), // Swahili
+        Locale('es'), // Spanish
+        Locale('he'), // Hebrew
+      ],
       home: const LandingScreen(),
     );
   }

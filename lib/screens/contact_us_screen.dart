@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:google_fonts/google_fonts.dart';
+//import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import '../constants/app_colors.dart';
-import '../constants/app_strings.dart';
+import '../l10n/app_localizations.dart';
 import '../widgets/player_background.dart';
 
 class ContactUsPage extends StatelessWidget {
@@ -63,15 +63,18 @@ class ContactUsPage extends StatelessWidget {
         ),
         title: Text(
           title,
-          style: GoogleFonts.poppins(
+          style: const TextStyle(
+            fontFamily: 'Arial',
+            fontWeight: FontWeight.bold,
             color: AppColors.white,
-            fontWeight: FontWeight.w600,
             fontSize: 16,
           ),
         ),
         subtitle: Text(
           subtitle,
           style: TextStyle(
+            fontFamily: 'Arial',
+            fontWeight: FontWeight.bold,
             color: Colors.white.withOpacity(0.7),
             fontSize: 13,
           ),
@@ -84,6 +87,8 @@ class ContactUsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       backgroundColor: const Color(0xFF0D0821),
       body: Stack(
@@ -93,16 +98,17 @@ class ContactUsPage extends StatelessWidget {
           SafeArea(
             child: Column(
               children: [
-                _buildAppBar(context),
+                _buildAppBar(context, l10n),
 
                 const SizedBox(height: 30),
 
                 /// HEADER
                 Text(
-                  "Get In Touch",
-                  style: GoogleFonts.cinzel(
-                    fontSize: 22,
+                  l10n.getInTouch,
+                  style: const TextStyle(
+                    fontFamily: 'Arial',
                     fontWeight: FontWeight.bold,
+                    fontSize: 22,
                     color: AppColors.gold,
                   ),
                 ),
@@ -112,9 +118,11 @@ class ContactUsPage extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    "For Prayer and Counselling",
+                    l10n.prayerAndCounselling,
                     textAlign: TextAlign.center,
                     style: TextStyle(
+                      fontFamily: 'Arial',
+                      fontWeight: FontWeight.bold,
                       color: Colors.white.withOpacity(0.7),
                       fontSize: 14,
                     ),
@@ -130,7 +138,7 @@ class ContactUsPage extends StatelessWidget {
                     children: [
                       _contactTile(
                         icon: Icons.email_outlined,
-                        title: "Email Us",
+                        title: l10n.emailUs,
                         subtitle: email,
                         onTap: _email,
                         color: Colors.blueAccent,
@@ -138,19 +146,11 @@ class ContactUsPage extends StatelessWidget {
 
                       _contactTile(
                         icon: Icons.phone,
-                        title: "Call Us",
+                        title: l10n.callUs,
                         subtitle: phone,
                         onTap: _call,
                         color: Colors.green,
                       ),
-
-                    /*  _contactTile(
-                        icon: Icons.chat_bubble_outline,
-                        title: "WhatsApp",
-                        subtitle: "Chat with us instantly",
-                        onTap: _whatsapp,
-                        color: Colors.teal,
-                      ),*/
                     ],
                   ),
                 ),
@@ -161,18 +161,21 @@ class ContactUsPage extends StatelessWidget {
                 Column(
                   children: [
                     Text(
-                      AppStrings.ministryName,
+                      l10n.ministryName,
                       style: const TextStyle(
+                        fontFamily: 'Arial',
+                        fontWeight: FontWeight.bold,
                         color: AppColors.gold,
                         fontSize: 12,
                         letterSpacing: 2,
-                        fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      "Available 24/7",
+                      l10n.available247,
                       style: TextStyle(
+                        fontFamily: 'Arial',
+                        fontWeight: FontWeight.bold,
                         color: Colors.white.withOpacity(0.6),
                       ),
                     ),
@@ -188,7 +191,7 @@ class ContactUsPage extends StatelessWidget {
   }
 
   /// 🔥 SAME STYLE AS PLAYER SCREEN APPBAR
-  Widget _buildAppBar(BuildContext context) {
+  Widget _buildAppBar(BuildContext context, AppLocalizations l10n) {
     return Padding(
       padding:
           const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -202,10 +205,11 @@ class ContactUsPage extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              "Contact Us",
-              style: GoogleFonts.cinzel(
-                fontSize: 18,
+              l10n.contactUsTitle,
+              style: const TextStyle(
+                fontFamily: 'Arial',
                 fontWeight: FontWeight.bold,
+                fontSize: 18,
                 color: AppColors.gold,
               ),
               overflow: TextOverflow.ellipsis,

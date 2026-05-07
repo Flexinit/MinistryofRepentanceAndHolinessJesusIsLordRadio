@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:intl/intl.dart';
+//import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+import '../l10n/app_localizations.dart';
 
 class RecordingsScreen extends StatefulWidget {
   const RecordingsScreen({super.key});
@@ -27,10 +30,11 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
     _audioPlayer.dispose();
     super.dispose();
   }
+
   Future<void> _loadRecordings() async {
     Directory directory;
     if (Platform.isAndroid) {
-      directory = Directory('/storage/emulated/0/Download'); // match where recordings are saved
+      directory = Directory('/storage/emulated/0/Download');
     } else {
       directory = await getApplicationDocumentsDirectory();
     }
@@ -39,18 +43,17 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
       directory.createSync(recursive: true);
     }
 
-    // Include all mp3 files
     final files = directory.listSync().whereType<File>().where((file) {
-      return file.path.endsWith('.mp3'); // no need for 'Recording_' anymore
+      return file.path.endsWith('.mp3');
     }).toList();
 
-    // Sort by date descending
     files.sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
 
     setState(() {
       _recordings = files;
     });
   }
+
   Future<void> _playRecording(String path) async {
     try {
       if (_currentlyPlayingPath == path && _audioPlayer.playing) {
@@ -70,20 +73,20 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
     }
   }
 
-  Future<void> _deleteRecording(File file) async {
+  Future<void> _deleteRecording(File file, AppLocalizations l10n) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Recording'),
-        content: const Text('Are you sure you want to delete this recording?'),
+        title: Text(l10n.deleteRecording),
+        content: Text(l10n.deleteConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -100,18 +103,20 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Recordings'),
+        title: Text(l10n.myRecordings),
         backgroundColor: const Color(0xFF0D0821),
         foregroundColor: const Color(0xFFFFD700),
       ),
       backgroundColor: const Color(0xFF0D0821),
       body: _recordings.isEmpty
-          ? const Center(
+          ? Center(
               child: Text(
-                'No recordings found.',
-                style: TextStyle(color: Colors.white70),
+                l10n.noRecordingsFound,
+                style: const TextStyle(color: Colors.white70),
               ),
             )
           : ListView.builder(
@@ -144,7 +149,7 @@ class _RecordingsScreenState extends State<RecordingsScreen> {
                     ),
                     trailing: IconButton(
                       icon: const Icon(Icons.delete, color: Colors.redAccent),
-                      onPressed: () => _deleteRecording(file),
+                      onPressed: () => _deleteRecording(file, l10n),
                     ),
                     onTap: () => _playRecording(file.path),
                   ),

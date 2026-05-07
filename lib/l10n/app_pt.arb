@@ -1,0 +1,84 @@
+{
+  "appName": "Arrependa-se e Prepare o Caminho",
+  "ministryName": "MINISTÉRIO DE ARREPENDIMENTO E SANTIDADE",
+  "radioStation": "Rádio Jesus é o Senhor",
+  "liveStream": "TRANSMISSÃO AO VIVO",
+  "buffering": "CARREGANDO...",
+  "loading": "CARREGANDO",
+  "heIsComing": "HEBREUS 12:14",
+  "beHoly": "Seja Santo",
+  "landingLine1": "Prepare o caminho",
+  "landingLine2": "O MESSIAS está vindo",
+  "landingLine3": "Isaías 40:3",
+  "shareMessage": "Baixe o aplicativo Arrependa-se e Prepare o Caminho no Google Play https://play.google.com/store/apps/details?id=com.jesusislordradio.org",
+  "recordingStart": "Gravando transmissão...",
+  "recordingSaved": "Gravação salva: {fileName}",
+  "@recordingSaved": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "streamError": "Pedimos desculpas, não conseguimos reproduzir a transmissão. Tentaremos novamente.",
+  "menuHome": "Início",
+  "menuRecordings": "Gravações",
+  "menuYoutube": "YouTube",
+  "menuSettings": "Configurações",
+  "nowPlaying": "Ouvindo agora",
+  "myRecordings": "Minhas Gravações",
+  "albumPhotos": "Fotos do Álbum",
+  "website": "Site",
+  "facebook": "Facebook",
+  "xTwitter": "x (anteriormente twitter)",
+  "contactUs": "Contate-nos",
+  "exit": "Sair",
+  "exitConfirm": "Tem certeza que deseja sair?",
+  "yes": "Sim",
+  "no": "Não",
+  "pressBackAgainToExit": "Pressione voltar novamente para sair",
+  "nameYourRecording": "Nomeie sua gravação",
+  "enterFileName": "Digite o nome do arquivo",
+  "cancel": "Cancelar",
+  "start": "Iniciar",
+  "recordingStarted": "Gravação iniciada: {fileName}",
+  "@recordingStarted": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "somethingWentWrong": "Algo deu errado: {fileName}",
+  "@somethingWentWrong": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "RECOMECAR",
+  "ok": "OK",
+  "getInTouch": "Entre em contato",
+  "prayerAndCounselling": "Para Oração e Aconselhamento",
+  "emailUs": "Envie-nos um e-mail",
+  "callUs": "Ligue-nos",
+  "whatsApp": "WhatsApp",
+  "chatWithUsInstantly": "Converse conosco instantaneamente",
+  "available247": "Disponível 24/7",
+  "contactUsTitle": "Contate-nos",
+  "noRecordingsFound": "Nenhuma gravação encontrada.",
+  "deleteRecording": "Excluir Gravação",
+  "deleteConfirm": "Tem certeza que deseja excluir esta gravação?",
+  "delete": "Excluir",
+  "language": "Idioma",
+  "selectLanguage": "Selecione o idioma",
+  "english": "Inglês",
+  "swahili": "Suaíli",
+  "spanish": "Espanhol",
+  "hebrew": "Hebraico",
+  "portuguese": "Português",
+  "french": "Francês",
+  "korean": "Coreano",
+  "noInternet": "Sem conexão com a internet. Por favor, verifique sua rede."
+}

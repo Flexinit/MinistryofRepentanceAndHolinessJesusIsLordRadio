@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+//import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import '../l10n/app_localizations.dart';
 import 'main_player_screen.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_strings.dart';
+import '../widgets/player_background.dart';
 
 class LandingScreen extends StatefulWidget {
   const LandingScreen({super.key});
@@ -76,47 +78,12 @@ class _LandingScreenState extends State<LandingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Scaffold(
       body: Stack(
         children: [
-          /// 🎨 BACKGROUND (kept your original)
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/background.png',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.black.withOpacity(0.7),
-                    Colors.black.withOpacity(0.4),
-                    Colors.black.withOpacity(0.8),
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
-            ),
-          ),
-
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0, -0.2),
-                  radius: 0.7,
-                  colors: [
-                    AppColors.gold.withOpacity(0.15),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
+          const PlayerBackground(),
 
           /// 📱 CONTENT
           SafeArea(
@@ -130,7 +97,7 @@ class _LandingScreenState extends State<LandingScreen> {
 
                   /// TITLE
                   Text(
-                    AppStrings.beHoly,
+                    l10n.beHoly,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontFamily: 'Arial',
@@ -142,7 +109,7 @@ class _LandingScreenState extends State<LandingScreen> {
                   ),
 
                   Text(
-                    AppStrings.landingLine1,
+                    l10n.landingLine1,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontFamily: 'Arial',
@@ -158,7 +125,7 @@ class _LandingScreenState extends State<LandingScreen> {
 
                   /// SUBTITLE
                   Text(
-                    AppStrings.landingLine2,
+                    l10n.landingLine2,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontFamily: 'Arial',
@@ -173,7 +140,7 @@ class _LandingScreenState extends State<LandingScreen> {
 
                   /// THIRD LINE
                   Text(
-                    AppStrings.landingLine3,
+                    l10n.landingLine3,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontFamily: 'Arial',
@@ -194,9 +161,10 @@ class _LandingScreenState extends State<LandingScreen> {
                         height: 80,
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        "REPENTANCE & HOLINESS",
-                        style: TextStyle(
+                      Text(
+                        l10n.ministryName,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
                           fontFamily: 'Arial',
                           fontWeight: FontWeight.bold,
                           color: AppColors.gold,
@@ -209,7 +177,7 @@ class _LandingScreenState extends State<LandingScreen> {
 
                   const Spacer(),
 
-                  if (_showProgressBar) _buildProgressBar(),
+                  if (_showProgressBar) _buildProgressBar(l10n),
                 ],
               ),
             ),
@@ -219,7 +187,7 @@ class _LandingScreenState extends State<LandingScreen> {
     );
   }
 
-  Widget _buildProgressBar() {
+  Widget _buildProgressBar(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 60),
       child: Column(
@@ -238,9 +206,9 @@ class _LandingScreenState extends State<LandingScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            AppStrings.heIsComing,
-            style: TextStyle(
+          Text(
+            l10n.heIsComing,
+            style: const TextStyle(
               fontFamily: 'Arial',
               fontWeight: FontWeight.bold,
               color: AppColors.gold,

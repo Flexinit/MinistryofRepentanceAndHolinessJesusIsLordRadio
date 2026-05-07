@@ -1,0 +1,81 @@
+{
+  "appName": "Repent and Prepare the Way",
+  "ministryName": "MINISTRY OF REPENTANCE AND HOLINESS",
+  "radioStation": "Jesus is Lord Radio",
+  "liveStream": "LIVE STREAM",
+  "buffering": "BUFFERING...",
+  "loading": "LOADING",
+  "heIsComing": "WAEBRANIA 12:14",
+  "beHoly": "Be Holy",
+  "landingLine1": "Prepare the way",
+  "landingLine2": "The MESSIAH is coming",
+  "landingLine3": "Isaiah 40:3",
+  "shareMessage": "Download Repent and Prepare the Way App on Google Play https://play.google.com/store/apps/details?id=com.jesusislordradio.org",
+  "recordingStart": "Recording raw stream...",
+  "recordingSaved": "Stream recording saved: {fileName}",
+  "@recordingSaved": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "streamError": "Apologies, we are unable to play the stream. We will try again.",
+  "menuHome": "Home",
+  "menuRecordings": "Recordings",
+  "menuYoutube": "YouTube",
+  "menuSettings": "Settings",
+  "nowPlaying": "Now Playing",
+  "myRecordings": "My Recordings",
+  "albumPhotos": "Album Photos",
+  "website": "Website",
+  "facebook": "Facebook",
+  "xTwitter": "x (formerly twitter)",
+  "contactUs": "Contact us",
+  "exit": "Exit",
+  "exitConfirm": "Are you sure you want to exit?",
+  "yes": "Yes",
+  "no": "No",
+  "pressBackAgainToExit": "Press back again to exit",
+  "nameYourRecording": "Name your recording",
+  "enterFileName": "Enter filename",
+  "cancel": "Cancel",
+  "start": "Start",
+  "recordingStarted": "Recording started: {fileName}",
+  "@recordingStarted": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "somethingWentWrong": "Something went wrong: {fileName}",
+  "@somethingWentWrong": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "RETRY",
+  "ok": "OK",
+  "getInTouch": "Get In Touch",
+  "prayerAndCounselling": "For Prayer and Counselling",
+  "emailUs": "Email Us",
+  "callUs": "Call Us",
+  "whatsApp": "WhatsApp",
+  "chatWithUsInstantly": "Chat with us instantly",
+  "available247": "Available 24/7",
+  "contactUsTitle": "Contact Us",
+  "noRecordingsFound": "No recordings found.",
+  "deleteRecording": "Delete Recording",
+  "deleteConfirm": "Are you sure you want to delete this recording?",
+  "delete": "Delete",
+  "language": "Language",
+  "selectLanguage": "Select Language",
+  "english": "English",
+  "swahili": "Swahili",
+  "spanish": "Spanish",
+  "hebrew": "Hebrew",
+  "noInternet": "No internet connection. Please check your network."
+}

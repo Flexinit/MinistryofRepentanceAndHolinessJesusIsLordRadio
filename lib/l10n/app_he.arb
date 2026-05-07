@@ -1,0 +1,80 @@
+{
+  "appName": "חזור בתשובה והכן את הדרך",
+  "ministryName": "משרד התשובה והקדושה",
+  "radioStation": "רדיו ישוע הוא אדון",
+  "liveStream": "שידור חי",
+  "buffering": "טוען...",
+  "loading": "טוען",
+  "heIsComing": "עברים יב:יד",
+  "beHoly": "היו קדושים",
+  "landingLine1": "הכינו את הדרך",
+  "landingLine2": "המשיח בא",
+  "landingLine3": "ישעיהו מ:ג",
+  "shareMessage": "הורד את אפליקציית חזור בתשובה והכן את הדרך ב-Google Play https://play.google.com/store/apps/details?id=com.jesusislordradio.org",
+  "recordingStart": "מקליט שידור...",
+  "recordingSaved": "ההקלטה נשמרה: {fileName}",
+  "@recordingSaved": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "streamError": "מתנצלים, לא ניתן להפעיל את השידור. ננסה שוב.",
+  "menuHome": "בית",
+  "menuRecordings": "הקלטות",
+  "menuYoutube": "YouTube",
+  "menuSettings": "הגדרות",
+  "nowPlaying": "מתנגן עכשיו",
+  "myRecordings": "ההקלטות שלי",
+  "albumPhotos": "אלבום תמונות",
+  "website": "אתר אינטרנט",
+  "facebook": "פייסבוק",
+  "xTwitter": "x (לשעבר טוויטר)",
+  "contactUs": "צור קשר",
+  "exit": "יציאה",
+  "exitConfirm": "האם אתה בטוח שברצונך לצאת?",
+  "yes": "כן",
+  "no": "לא",
+  "pressBackAgainToExit": "לחץ שוב על חזור כדי לצאת",
+  "nameYourRecording": "תן שם להקלטה שלך",
+  "enterFileName": "הזן שם קובץ",
+  "cancel": "ביטול",
+  "start": "התחל",
+  "recordingStarted": "ההקלטה החלה: {fileName}",
+  "@recordingStarted": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "somethingWentWrong": "משהו השתבש: {fileName}",
+  "@somethingWentWrong": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "נסה שוב",
+  "ok": "אישור",
+  "getInTouch": "נהיה בקשר",
+  "prayerAndCounselling": "לתפילה וייעוץ",
+  "emailUs": "שלח לנו אימייל",
+  "callUs": "התקשר אלינו",
+  "whatsApp": "WhatsApp",
+  "chatWithUsInstantly": "צ'אט איתנו מיידית",
+  "available247": "זמין 24/7",
+  "contactUsTitle": "צור קשר",
+  "noRecordingsFound": "לא נמצאו הקלטות.",
+  "deleteRecording": "מחק הקלטה",
+  "deleteConfirm": "האם אתה בטוח שברצונך למחוק הקלטה זו?",
+  "delete": "מחק",
+  "language": "שפה",
+  "selectLanguage": "בחר שפה",
+  "english": "אנגלית",
+  "swahili": "סוואהילית",
+  "spanish": "ספרדית",
+  "hebrew": "עברית"
+}

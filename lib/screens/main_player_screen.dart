@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+//import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:shimmer/shimmer.dart';
+import '../l10n/app_localizations.dart';
 import '../widgets/player_background.dart';
 import '../widgets/custom_drawer.dart';
 import '../widgets/player_controls.dart';
@@ -42,13 +44,14 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
     // Listen for global audio errors
     _errorSubscription = audioHandler.errorStream.listen((errorMessage) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errorMessage),
             backgroundColor: Colors.redAccent,
             duration: const Duration(seconds: 5),
             action: SnackBarAction(
-              label: "RETRY",
+              label: l10n.retry,
               textColor: Colors.white,
               onPressed: () => audioHandler.play(),
             ),
@@ -96,6 +99,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
   }
 
   Future<void> _showFileNameDialog() async {
+    final l10n = AppLocalizations.of(context)!;
     _fileNameController.text =
         "Recording_${DateTime.now().millisecondsSinceEpoch}";
 
@@ -104,9 +108,9 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: AppColors.midnightBlue,
-          title: const Text(
-            "Name your recording",
-            style: TextStyle(
+          title: Text(
+            l10n.nameYourRecording,
+            style: const TextStyle(
               color: AppColors.gold,
               fontFamily: 'Arial',
               fontWeight: FontWeight.bold,
@@ -120,7 +124,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
               fontWeight: FontWeight.bold,
             ),
             decoration: InputDecoration(
-              hintText: "Enter filename",
+              hintText: l10n.enterFileName,
               hintStyle: TextStyle(
                   color: Colors.white.withOpacity(0.5),
                   fontFamily: 'Arial',
@@ -133,9 +137,9 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text(
-                "Cancel",
-                style: TextStyle(
+              child: Text(
+                l10n.cancel,
+                style: const TextStyle(
                   color: Colors.white70,
                   fontFamily: 'Arial',
                   fontWeight: FontWeight.bold,
@@ -151,9 +155,9 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
                   _startRecording(name);
                 }
               },
-              child: const Text(
-                "Start",
-                style: TextStyle(
+              child: Text(
+                l10n.start,
+                style: const TextStyle(
                   color: AppColors.black,
                   fontFamily: 'Arial',
                   fontWeight: FontWeight.bold,
@@ -167,6 +171,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
   }
 
   Future<void> _startRecording(String fileName) async {
+    final l10n = AppLocalizations.of(context)!;
     try {
       Directory? directory;
       if (Platform.isAndroid) {
@@ -212,7 +217,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Recording started: $sanitizedName"),
+            content: Text(l10n.recordingStarted(sanitizedName)),
             backgroundColor: AppColors.recordingRed,
           ),
         );
@@ -221,13 +226,14 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
       debugPrint("Failed to start recording: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Failed to start recording")),
+          SnackBar(content: Text(l10n.somethingWentWrong(fileName))),
         );
       }
     }
   }
 
   Future<void> _stopRecording() async {
+    final l10n = AppLocalizations.of(context)!;
     try {
       await _recordingSubscription?.cancel();
       _recordingSubscription = null;
@@ -247,11 +253,11 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              "${AppStrings.recordingSaved}${_recordedFile?.path.split('/').last}",
+              l10n.recordingSaved(_recordedFile?.path.split('/').last ?? ""),
             ),
             backgroundColor: Colors.green,
             action: SnackBarAction(
-              label: "OK",
+              label: l10n.ok,
               textColor: AppColors.white,
               onPressed: () {},
             ),
@@ -276,6 +282,8 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, dynamic result) async {
@@ -288,8 +296,8 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
             now.difference(_lastPressedAt!) > doubleTapDuration) {
           _lastPressedAt = now;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Press back again to exit'),
+            SnackBar(
+              content: Text(l10n.pressBackAgainToExit),
               duration: doubleTapDuration,
             ),
           );
@@ -308,7 +316,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
             SafeArea(
               child: Column(
                 children: [
-                  _buildAppBar(),
+                  _buildAppBar(l10n),
                   const Spacer(flex: 2),
                   Center(
                     child: Container(
@@ -353,7 +361,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
                     },
                   ),
                   const Spacer(flex: 2),
-                  _buildTrackInfo(),
+                  _buildTrackInfo(l10n),
                   const Spacer(flex: 3),
                   StreamBuilder<PlaybackState>(
                     stream: audioHandler.playbackState,
@@ -380,7 +388,7 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
     );
   }
 
-  Widget _buildAppBar() {
+  Widget _buildAppBar(AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Row(
@@ -392,9 +400,9 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: const Text(
-              AppStrings.appName,
-              style: TextStyle(
+            child: Text(
+              l10n.appName,
+              style: const TextStyle(
                 fontFamily: 'Arial',
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
@@ -408,12 +416,12 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
     );
   }
 
-  Widget _buildTrackInfo() {
+  Widget _buildTrackInfo(AppLocalizations l10n) {
     return Column(
       children: [
-        const Text(
-          AppStrings.ministryName,
-          style: TextStyle(
+        Text(
+          l10n.ministryName,
+          style: const TextStyle(
             fontFamily: 'Arial',
             fontWeight: FontWeight.bold,
             color: AppColors.gold,
@@ -422,9 +430,9 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
-          AppStrings.radioStation,
-          style: TextStyle(
+        Text(
+          l10n.radioStation,
+          style: const TextStyle(
             fontFamily: 'Arial',
             fontWeight: FontWeight.bold,
             fontSize: 28,
@@ -445,9 +453,9 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
                   snapshot.data?.processingState ?? AudioProcessingState.idle;
               if (processingState == AudioProcessingState.loading ||
                   processingState == AudioProcessingState.buffering) {
-                return const Text(
-                  AppStrings.buffering,
-                  style: TextStyle(
+                return Text(
+                  l10n.buffering,
+                  style: const TextStyle(
                     fontFamily: 'Arial',
                     fontWeight: FontWeight.bold,
                     color: AppColors.bufferingOrange,
@@ -459,9 +467,9 @@ class _MainPlayerScreenState extends State<MainPlayerScreen> {
                 baseColor: AppColors.recordingRed,
                 highlightColor: Colors.white,
                 period: const Duration(seconds: 5),
-                child: const Text(
-                  AppStrings.liveStream,
-                  style: TextStyle(
+                child: Text(
+                  l10n.liveStream,
+                  style: const TextStyle(
                     fontFamily: 'Arial',
                     fontWeight: FontWeight.bold,
                     fontSize: 10,
